@@ -1,0 +1,163 @@
+{
+  "info": {
+    "name": "Multi-Tenant Messaging Platform API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "tenantId",
+      "value": "tenant-a"
+    },
+    {
+      "key": "messageId",
+      "value": ""
+    },
+    {
+      "key": "conversationId",
+      "value": "conv-100"
+    },
+    {
+      "key": "cursor",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Create Message",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();",
+              "if (response.success && response.data?.id) {",
+              "  pm.collectionVariables.set('messageId', response.data.id);",
+              "  pm.collectionVariables.set('cursor', '');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"conversationId\": \"{{conversationId}}\",\n  \"to\": \"+919876543210\",\n  \"text\": \"Your Order has shipped\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/messages"
+      }
+    },
+    {
+      "name": "Get Message",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-tenant-id",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/messages/{{messageId}}"
+      }
+    },
+    {
+      "name": "Conversation Messages",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-tenant-id",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/conversations/{{conversationId}}/messages?limit=20&cursor={{cursor}}"
+      }
+    },
+    {
+      "name": "Webhook - SENT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"evt-sent-{{messageId}}\",\n  \"messageId\": \"{{messageId}}\",\n  \"status\": \"SENT\",\n  \"occurredAt\": \"2026-10-16T08:30:00.000Z\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/webhooks/provider"
+      }
+    },
+    {
+      "name": "Webhook - DELIVERED",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"evt-delivered-{{messageId}}\",\n  \"messageId\": \"{{messageId}}\",\n  \"status\": \"DELIVERED\",\n  \"occurredAt\": \"2026-10-16T08:31:00.000Z\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/webhooks/provider"
+      }
+    },
+    {
+      "name": "Webhook - READ",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"evt-read-{{messageId}}\",\n  \"messageId\": \"{{messageId}}\",\n  \"status\": \"READ\",\n  \"occurredAt\": \"2026-10-16T08:32:00.000Z\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/webhooks/provider"
+      }
+    },
+    {
+      "name": "Webhook - Out of Order SENT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"evt-old-{{messageId}}\",\n  \"messageId\": \"{{messageId}}\",\n  \"status\": \"SENT\",\n  \"occurredAt\": \"2026-10-16T08:29:00.000Z\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/webhooks/provider"
+      }
+    }
+  ]
+}
