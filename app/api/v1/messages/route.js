@@ -6,9 +6,6 @@ import { createId } from '@/app/lib/id';
 // POST request to create a new message
 export async function POST(req) {
 
-// return Response.json({
-//       message: 'Message created successfully',
-//     }, { status: 201 });
 
   try {
     const body = await req.json();
